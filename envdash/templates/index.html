@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environment Status Dashboard</title>
+  <style>
+    :root { --bg: #f4f6f8; --card: #fff; --ink: #1d2733; --muted: #66727f; --line: #e2e6ea; --accent: #0b6bcb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: #12202f; color: #fff; padding: 18px 32px; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    header p { margin: 4px 0 0; color: #a9b7c6; font-size: 14px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 32px 48px; }
+    form.search { display: flex; gap: 10px; margin-bottom: 20px; }
+    input[type=text] { flex: 1; padding: 11px 14px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; }
+    button { padding: 11px 18px; font-size: 15px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+    button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+    .msg { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+    .msg.error { background: #fdecec; color: #a12525; }
+    .msg.notice { background: #e8f5ec; color: #1d6b37; }
+    .summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--card);
+               border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+    .summary h2 { margin: 0 0 4px; font-size: 22px; }
+    .summary ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+    .pill { font-weight: 700; padding: 6px 14px; border-radius: 999px; font-size: 14px; }
+    .GO { background: #e3f4e8; color: #1d6b37; }
+    .CAUTION { background: #fff4d6; color: #8a5a00; }
+    .HOLD { background: #fde2e2; color: #a12525; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    td, th { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+    td:first-child { color: var(--muted); }
+    .wide { grid-column: 1 / -1; }
+    .card h3.device { text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--ink); }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } form.search { flex-direction: column; } }
+    .up { color: #1d6b37; font-weight: 600; }
+    .down { color: #a12525; font-weight: 600; }
+    footer { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Environment Status Dashboard</h1>
+    <p>Location, weather and device status for a site before provisioning</p>
+  </header>
+  <main>
+    <form class="search" method="get" action="/">
+      <input type="text" name="site" value="{{ site }}" placeholder="IP address or city (leave blank for this network)">
+      <button type="submit">Check site</button>
+    </form>
+
+    {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+    {% if notice %}<div class="msg notice">{{ notice }}</div>{% endif %}
+
+    {% if report %}
+    {% set loc = report.location %}{% set w = report.weather %}
+    <section class="summary">
+      <div>
+        <h2>{{ report.place }}</h2>
+        <div>{{ report.site }}</div>
+        <ul>{% for text in report.advice %}<li>{{ text }}</li>{% endfor %}</ul>
+      </div>
+      <div style="text-align:right">
+        <span class="pill {{ report.status }}">{{ report.status }}</span>
+        <form method="post" action="/webex" style="margin-top:12px">
+          <input type="hidden" name="site" value="{{ site }}">
+          <button class="secondary" type="submit">Send to Webex</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Location</h3>
+        <table>
+          <tr><td>IP address</td><td>{{ loc.ip or "-" }}</td></tr>
+          <tr><td>City</td><td>{{ loc.city or "-" }}</td></tr>
+          <tr><td>Region</td><td>{{ loc.region or "-" }}</td></tr>
+          <tr><td>Country</td><td>{{ loc.country or "-" }}</td></tr>
+          <tr><td>Coordinates</td><td>{{ loc.latitude }}, {{ loc.longitude }}</td></tr>
+          <tr><td>Timezone</td><td>{{ loc.timezone or "-" }}</td></tr>
+          <tr><td>ISP</td><td>{{ loc.isp or "-" }}</td></tr>
+          <tr><td>Source</td><td>{{ loc.source }}</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Weather</h3>
+        <table>
+          <tr><td>Condition</td><td>{{ w.condition }}</td></tr>
+          <tr><td>Temperature</td><td>{{ w.temperature }} °C</td></tr>
+          <tr><td>Feels like</td><td>{{ w.feels_like }} °C</td></tr>
+          <tr><td>Humidity</td><td>{{ w.humidity }}%</td></tr>
+          <tr><td>Precipitation</td><td>{{ w.precipitation }} mm</td></tr>
+          <tr><td>Wind</td><td>{{ w.wind_speed }} km/h</td></tr>
+          <tr><td>Gusts</td><td>{{ w.wind_gusts }} km/h</td></tr>
+          <tr><td>Observed</td><td>{{ w.time }}</td></tr>
+        </table>
+      </div>
+      <div class="card wide">
+        {% if report.device %}
+        <h3 class="device">Device: {{ report.device.hostname }} (IOS XE {{ report.device.version }})</h3>
+        <table>
+          <tr><th>Interface</th><th>IPv4</th><th>Admin</th><th>Oper</th><th>Description</th></tr>
+          {% for i in report.device.interfaces %}
+          <tr>
+            <td>{{ i.name }}</td><td>{{ i.ipv4 or "-" }}</td><td>{{ i.admin }}</td>
+            <td class="{{ i.oper }}">{{ i.oper }}</td><td>{{ i.description or "-" }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <h3>Device</h3>
+        <p>{{ report.device_error or "No device checked." }}</p>
+        {% endif %}
+      </div>
+    </div>
+    <footer>Checked {{ report.checked_at }}</footer>
+    {% endif %}
+  </main>
+</body>
+</html>
