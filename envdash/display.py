@@ -63,11 +63,10 @@ def show(report):
     device = report.get("device")
     if device:
         section(
-            f"Device: {device['hostname']} (IOS XE {device['version']})",
+            f"Device: {device['hostname']} (IOS XE {device['version']}) via {device.get('method', 'NETCONF')}",
             interface_rows(device["interfaces"]),
             headers=["Interface", "IPv4", "Admin", "Oper", "Description"],
         )
     elif report.get("device_error"):
-        print(f"\n{Style.BRIGHT}Device{Style.RESET_ALL}")
-        print(paint(report["device_error"], Fore.YELLOW))
+        print(f"\n{Style.BRIGHT}Device{Style.RESET_ALL}\n{paint(report['device_error'], Fore.YELLOW)}")
     print(f"\nChecked {report['checked_at']}\n")

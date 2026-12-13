@@ -34,14 +34,9 @@ class AssessTest(unittest.TestCase):
         self.assertEqual(len(advice), 2)
 
     def test_interface_down(self):
-        down_iface = {
-            "name": "GigabitEthernet3",
-            "description": "",
-            "ipv4": "",
-            "admin": "up",
-            "oper": "down",
-        }
-        device = {**DEVICE, "interfaces": DEVICE["interfaces"] + [down_iface]}
+        device = {**DEVICE, "interfaces": DEVICE["interfaces"] + [
+            {"name": "GigabitEthernet3", "description": "", "ipv4": "", "admin": "up", "oper": "down"},
+        ]}
         status, advice = assess(WEATHER, device)
         self.assertEqual(status, "CAUTION")
         self.assertIn("GigabitEthernet3", advice[0])
@@ -50,8 +45,8 @@ class AssessTest(unittest.TestCase):
 
 class PlaceNameTest(unittest.TestCase):
     def test_skips_repeats_and_blanks(self):
-        sg = {"city": "Singapore", "region": "Singapore", "country": "Singapore"}
-        self.assertEqual(place_name(sg), "Singapore")
+        self.assertEqual(place_name({"city": "Singapore", "region": "Singapore", "country": "Singapore"}),
+                         "Singapore")
         self.assertEqual(place_name({"city": None, "region": "", "country": "Japan"}), "Japan")
         self.assertEqual(place_name({}), "Unknown location")
 
@@ -95,14 +90,9 @@ class BuildReportTest(unittest.TestCase):
 class MarkdownTest(unittest.TestCase):
     def report(self, **extra):
         base = {
-            "site": "8.8.8.8",
-            "place": "Mountain View, California, United States",
-            "weather": WEATHER,
-            "device": DEVICE,
-            "device_error": None,
-            "status": "GO",
-            "advice": ["Conditions are fine for on-site work."],
-            "checked_at": "2026-12-10 14:05",
+            "site": "8.8.8.8", "place": "Mountain View, California, United States", "weather": WEATHER,
+            "device": DEVICE, "device_error": None, "status": "GO",
+            "advice": ["Conditions are fine for on-site work."], "checked_at": "2026-12-10 14:05",
         }
         return {**base, **extra}
 
@@ -112,6 +102,7 @@ class MarkdownTest(unittest.TestCase):
         self.assertIn("Mainly clear", text)
         self.assertIn("edge-rtr-01", text)
         self.assertIn("1/2 interfaces up", text)
+        self.assertIn("via NETCONF", text)
 
     def test_device_error(self):
         text = to_markdown(self.report(device=None, device_error="timed out"))

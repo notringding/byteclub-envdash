@@ -48,8 +48,7 @@ def device_checks(device):
         return []
     down = [i["name"] for i in device["interfaces"] if i["admin"] == "up" and i["oper"] == "down"]
     if down:
-        msg = f"{device['hostname']} has interfaces enabled but down: {', '.join(down)}."
-        return [("CAUTION", msg)]
+        return [("CAUTION", f"{device['hostname']} has interfaces enabled but down: {', '.join(down)}.")]
     return []
 
 
@@ -93,7 +92,8 @@ def to_markdown(report):
     device = report.get("device")
     if device:
         up = sum(1 for i in device["interfaces"] if i["oper"] == "up")
-        lines.append(f"- Device: {device['hostname']} (IOS XE {device['version']}), "
+        method = device.get("method", "NETCONF")
+        lines.append(f"- Device: {device['hostname']} (IOS XE {device['version']}) via {method}, "
                      f"{up}/{len(device['interfaces'])} interfaces up")
     elif report.get("device_error"):
         lines.append(f"- Device: unavailable ({report['device_error']})")
