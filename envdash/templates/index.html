@@ -101,7 +101,7 @@
       </div>
       <div class="card wide">
         {% if report.device %}
-        <h3 class="device">Device: {{ report.device.hostname }} (IOS XE {{ report.device.version }})</h3>
+        <h3 class="device">Device: {{ report.device.hostname }} (IOS XE {{ report.device.version }}) via {{ report.device.method or "NETCONF" }}</h3>
         <table>
           <tr><th>Interface</th><th>IPv4</th><th>Admin</th><th>Oper</th><th>Description</th></tr>
           {% for i in report.device.interfaces %}
